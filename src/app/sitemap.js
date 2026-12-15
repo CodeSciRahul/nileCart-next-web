@@ -97,6 +97,18 @@ export default async function sitemap() {
       priority: 0.4,
     },
     {
+      url: `${base}/terms-and-conditions`,
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.3,
+    },
+    {
+      url: `${base}/privacy-policy`,
+      lastModified: new Date(),
+      changeFrequency: "monthly",
+      priority: 0.3,
+    },
+    {
       url: `${base}/search`,
       lastModified: new Date(),
       changeFrequency: "weekly",

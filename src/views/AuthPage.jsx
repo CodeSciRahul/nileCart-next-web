@@ -214,9 +214,23 @@ export default function AuthPage() {
                 <Lock className="mt-0.5 size-3.5 shrink-0 opacity-70" aria-hidden />
                 <span>
                   By continuing, you agree to our{" "}
-                  <span className="font-semibold text-foreground">Terms of Service</span>{" "}
+                  <Link
+                    href="/terms-and-conditions"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-foreground underline underline-offset-4 transition-colors hover:text-brand-amber"
+                  >
+                    Terms &amp; Conditions
+                  </Link>{" "}
                   and{" "}
-                  <span className="font-semibold text-foreground">Privacy Policy</span>
+                  <Link
+                    href="/privacy-policy"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-foreground underline underline-offset-4 transition-colors hover:text-brand-amber"
+                  >
+                    Privacy Policy
+                  </Link>
                 </span>
               </p>
 

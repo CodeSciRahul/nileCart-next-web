@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useId } from "react";
 import { Check, Lock, X } from "lucide-react";
 import {
@@ -165,6 +166,26 @@ export default function AuthGatePrompt({
                   await onAuthSuccess?.();
                 }}
               />
+              <p className="mt-4 text-center text-xs leading-relaxed text-neutral-500">
+                By continuing, you agree to our{" "}
+                <Link
+                  href="/terms-and-conditions"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-foreground underline underline-offset-4 hover:text-brand-amber"
+                >
+                  Terms &amp; Conditions
+                </Link>{" "}
+                and{" "}
+                <Link
+                  href="/privacy-policy"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-foreground underline underline-offset-4 hover:text-brand-amber"
+                >
+                  Privacy Policy
+                </Link>
+              </p>
               <Button
                 type="button"
                 variant="ghost"

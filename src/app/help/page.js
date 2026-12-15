@@ -105,6 +105,18 @@ export default function HelpPage() {
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link
+                href="/terms-and-conditions"
+                className="inline-flex border border-foreground/20 px-5 py-2.5 text-sm font-semibold transition hover:border-brand-amber"
+              >
+                Terms &amp; Conditions
+              </Link>
+              <Link
+                href="/privacy-policy"
+                className="inline-flex border border-foreground/20 px-5 py-2.5 text-sm font-semibold transition hover:border-brand-amber"
+              >
+                Privacy Policy
+              </Link>
+              <Link
                 href="/about"
                 className="inline-flex border border-foreground/20 px-5 py-2.5 text-sm font-semibold transition hover:border-brand-amber"
               >

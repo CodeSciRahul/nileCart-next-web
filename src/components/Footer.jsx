@@ -1,18 +1,71 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronUp, Sparkles } from "lucide-react";
-import { toast } from "sonner";
+import { MapPin, Phone, Mail, CreditCard } from "lucide-react";
+import { BrandLogo } from "@/components/BrandLogo.jsx";
+import { DEPARTMENT_LABELS, DEPARTMENT_ORDER } from "@/constant/index.js";
 
-export default function Footer() {
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
+function SocialIcon({ name }) {
+  const className = "h-4 w-4";
 
-  const handleApplyCode = () => {
-    toast.success("Coupon FRESH20 copied! Use it at checkout for 20% off.");
-  };
+  if (name === "instagram") {
+    return (
+      <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+        <rect x="3" y="3" width="18" height="18" rx="5" />
+        <circle cx="12" cy="12" r="4" />
+        <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+      </svg>
+    );
+  }
+  if (name === "facebook") {
+    return (
+      <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+        <path d="M13.5 9.5V7.75c0-.69.56-1.25 1.25-1.25H16V4h-2.25A3.75 3.75 0 0010 7.75V9.5H8v3h2V20h3.5v-7.5H16l.5-3h-3z" />
+      </svg>
+    );
+  }
+  if (name === "twitter") {
+    return (
+      <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+        <path d="M18.244 3H21.5l-7.5 8.574L22 21h-6.594l-5.156-6.74L4.75 21H1.5l8.063-9.218L2 3h6.75l4.656 6.168L18.244 3zm-2.313 16.2h1.75L7.97 4.684H6.125L15.93 19.2z" />
+      </svg>
+    );
+  }
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+      <path d="M21.8 8.001a2.749 2.749 0 00-1.94-1.94C18.28 6 12 6 12 6s-6.28 0-7.86.061A2.749 2.749 0 002.2 8.001 28.61 28.61 0 002 12c0 1.33.077 2.64.2 3.999a2.749 2.749 0 001.94 1.94C5.72 18 12 18 12 18s6.28 0 7.86-.061a2.749 2.749 0 001.94-1.94c.123-1.359.2-2.669.2-3.999 0-1.33-.077-2.64-.2-3.999zM10 15.001V9l5.2 3-5.2 3z" />
+    </svg>
+  );
+}
 
+const FOOTER_LINKS = {
+  help: [
+    { label: "Help Center", href: "/help" },
+    { label: "Track Order", href: "/account/orders" },
+    { label: "Customer Support", href: "/account" },
+    { label: "Coupons", href: "/account/coupons" },
+  ],
+  company: [
+    { label: "About Nilescart", href: "/about" },
+    { label: "Collections", href: "/collections" },
+    { label: "Lookbook", href: "/lookbook" },
+    { label: "Contact Us", href: "/help" },
+  ],
+  policies: [
+    { label: "Terms & Conditions", href: "/terms-and-conditions" },
+    { label: "Privacy Policy", href: "/privacy-policy" },
+    { label: "Returns & Shipping", href: "/terms-and-conditions#returns-refunds" },
+  ],
+};
+
+const SOCIAL_LINKS = [
+  { label: "Instagram", href: "#", icon: "instagram" },
+  { label: "Facebook", href: "#", icon: "facebook" },
+  { label: "Twitter", href: "#", icon: "twitter" },
+  { label: "YouTube", href: "#", icon: "youtube" },
+];
+
+function FooterLinkColumn({ title, links }) {
   return (
     <>
       <footer className="bg-white border-t border-neutral-200 py-10 text-xs text-neutral-600 mt-auto">
