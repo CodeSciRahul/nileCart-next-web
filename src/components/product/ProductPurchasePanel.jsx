@@ -9,6 +9,7 @@ import {
   ChevronRight,
   Info,
   Loader2,
+  LocateFixed,
   MapPin,
   Minus,
   Package,
@@ -32,12 +33,12 @@ import { AUTH_ACTIONS } from "@/lib/authActions";
 import {
   getColorOptions,
   getDiscountPercent,
-  getEstimatedDelivery,
   getSavings,
   getSizesForColor,
   getStockState,
   pickInitialVariant,
 } from "@/lib/pdpHelpers";
+import { checkDeliveryAvailability } from "@/services/orderService";
 import { formatCurrency, formatNullableCurrency } from "@/lib/currency";
 import { cn } from "@/lib/utils";
 import { showSuccessToast } from "@/lib/toast";
@@ -58,7 +59,9 @@ export default function ProductPurchasePanel({
 
   const [buying, setBuying] = useState(false);
   const [pincode, setPincode] = useState("");
-  const [checkedPin, setCheckedPin] = useState("");
+  const [deliveryCheck, setDeliveryCheck] = useState(null);
+  const [checkingDelivery, setCheckingDelivery] = useState(false);
+  const [deliveryError, setDeliveryError] = useState("");
   const [sizeHint, setSizeHint] = useState(false);
 
   // Accordion state (first open by default)
@@ -90,10 +93,64 @@ export default function ProductPurchasePanel({
   const outOfStock = stockState.key === "oos";
   const maxQty = Math.max(1, Math.min(Number(selectedVariant?.stock) || 1, 10));
 
-  const delivery = useMemo(
-    () => getEstimatedDelivery(checkedPin),
-    [checkedPin]
-  );
+  const handleCheckDelivery = async () => {
+    const query = pincode.trim();
+    if (query.length < 2) {
+      setDeliveryError("Enter a city, area, or postal code (e.g. Kampala, Ntinda)");
+      return;
+    }
+    setDeliveryError("");
+    setCheckingDelivery(true);
+    try {
+      const sellerId =
+        typeof product?.seller === "object" ? product.seller?._id : product?.seller;
+      const res = await checkDeliveryAvailability({
+        query,
+        productId: product?._id,
+        sellerId,
+      });
+      setDeliveryCheck(res);
+    } catch (err) {
+      setDeliveryError(err?.message || "Unable to verify delivery coverage.");
+    } finally {
+      setCheckingDelivery(false);
+    }
+  };
+
+  const handleUseCurrentLocation = () => {
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
+      setDeliveryError("Location access is not available in this browser.");
+      return;
+    }
+    setDeliveryError("");
+    setCheckingDelivery(true);
+    navigator.geolocation.getCurrentPosition(
+      async (pos) => {
+        try {
+          const sellerId =
+            typeof product?.seller === "object" ? product.seller?._id : product?.seller;
+          const res = await checkDeliveryAvailability({
+            query: "Current location",
+            latitude: pos.coords.latitude,
+            longitude: pos.coords.longitude,
+            productId: product?._id,
+            sellerId,
+          });
+          setDeliveryCheck(res);
+          if (res?.locationLabel) setPincode(res.locationLabel);
+        } catch (err) {
+          setDeliveryError(err?.message || "Unable to verify delivery coverage.");
+        } finally {
+          setCheckingDelivery(false);
+        }
+      },
+      () => {
+        setCheckingDelivery(false);
+        setDeliveryError("Allow location permission or type your Kampala area / city.");
+      },
+      { timeout: 6000 }
+    );
+  };
 
   const ratingAvg = Number(product?.rating?.average) || 0;
   const ratingCount = Number(product?.rating?.count) || 0;
@@ -517,51 +574,104 @@ export default function ProductPurchasePanel({
         </button>
       </div>
 
-      {/* 5. Delivery & Pincode Checker Card */}
+      {/* 5. Delivery & Tookan Coverage Checker Card */}
       <div className="rounded-xs border border-neutral-200/90 bg-neutral-50/70 p-3.5 space-y-2.5">
-        <div className="flex items-center gap-2 text-xs font-bold text-neutral-900">
-          <MapPin size={15} className="text-black" />
-          <span>Delivery & Service Availability</span>
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-xs font-bold text-neutral-900">
+            <MapPin size={15} className="text-black" />
+            <span>Delivery &amp; Service Availability</span>
+          </div>
+          <button
+            type="button"
+            onClick={handleUseCurrentLocation}
+            disabled={checkingDelivery}
+            className="inline-flex items-center gap-1 text-[11px] font-semibold text-neutral-600 hover:text-black disabled:opacity-50"
+          >
+            <LocateFixed size={12} />
+            Use GPS
+          </button>
         </div>
 
         <div className="flex gap-2">
           <input
             type="text"
-            inputMode="numeric"
-            maxLength={6}
-            placeholder="Enter 6-digit Pincode"
+            placeholder="Area, city, or postal code (e.g. Kampala, Ntinda)"
             value={pincode}
-            onChange={(e) =>
-              setPincode(e.target.value.replace(/\D/g, "").slice(0, 6))
-            }
+            onChange={(e) => {
+              setPincode(e.target.value);
+              if (deliveryError) setDeliveryError("");
+            }}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                handleCheckDelivery();
+              }
+            }}
             className="h-9 flex-1 rounded-xs border border-neutral-300 bg-white px-3 text-xs outline-none transition focus:border-black placeholder:text-neutral-400"
-            aria-label="Delivery pincode"
+            aria-label="Delivery location or postal code"
           />
           <button
             type="button"
-            onClick={() => setCheckedPin(pincode)}
-            disabled={pincode.length < 6}
+            onClick={handleCheckDelivery}
+            disabled={checkingDelivery || pincode.trim().length < 2}
             className="h-9 rounded-xs bg-black px-4 text-xs font-bold uppercase tracking-wide text-white transition hover:bg-neutral-800 disabled:opacity-40"
           >
-            Check
+            {checkingDelivery ? "..." : "Check"}
           </button>
         </div>
 
-        <div className="space-y-1 text-xs text-neutral-600 pt-0.5">
-          <div className="flex items-center gap-1.5 font-medium">
-            <Truck size={13} className="text-neutral-500 shrink-0" />
-            <span>
-              Estimated delivery by{" "}
-              <span className="font-bold text-black">{delivery.label}</span>
-              {checkedPin ? ` to ${checkedPin}` : ""}
-            </span>
+        {deliveryError ? (
+          <p className="text-[11px] font-medium text-red-600">{deliveryError}</p>
+        ) : null}
+
+        {deliveryCheck ? (
+          deliveryCheck.serviceable ? (
+            <div className="space-y-1 text-xs text-neutral-600 pt-0.5">
+              <div className="flex items-center gap-1.5 font-medium">
+                <Truck size={13} className="text-emerald-600 shrink-0" />
+                <span>
+                  {deliveryCheck.estimatedDeliveryText || "Delivery available"} to{" "}
+                  <span className="font-bold text-black">{deliveryCheck.locationLabel}</span>
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-neutral-500 pt-0.5 pl-5">
+                {deliveryCheck.regionName ? (
+                  <span className="font-semibold text-emerald-700">
+                    ✓ {deliveryCheck.regionName} zone
+                    {deliveryCheck.activeRiders > 0
+                      ? ` (${deliveryCheck.activeRiders} active couriers)`
+                      : ""}
+                  </span>
+                ) : (
+                  <span>✓ {deliveryCheck.deliveryType}</span>
+                )}
+                <span>·</span>
+                <span>✓ Cash on Delivery Available</span>
+                <span>·</span>
+                <span>
+                  Free Shipping over {formatCurrency(deliveryCheck.freeShippingThreshold ?? 999)}
+                </span>
+              </div>
+            </div>
+          ) : (
+            <div className="rounded-xs border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-900">
+              {deliveryCheck.message ||
+                `Delivery is currently unavailable to ${deliveryCheck.locationLabel}.`}
+            </div>
+          )
+        ) : (
+          <div className="space-y-1 text-xs text-neutral-600 pt-0.5">
+            <div className="flex items-center gap-1.5 font-medium">
+              <Truck size={13} className="text-neutral-500 shrink-0" />
+              <span>Check live Tookan delivery coverage &amp; courier availability</span>
+            </div>
+            <div className="flex items-center gap-3 text-[11px] text-neutral-500 pt-0.5 pl-5">
+              <span>✓ Cash on Delivery Available</span>
+              <span>·</span>
+              <span>✓ Free Shipping over {formatCurrency(999)}</span>
+            </div>
           </div>
-          <div className="flex items-center gap-3 text-[11px] text-neutral-500 pt-0.5 pl-5">
-            <span>✓ Cash on Delivery Available</span>
-            <span>·</span>
-            <span>✓ Free Express Shipping</span>
-          </div>
-        </div>
+        )}
       </div>
 
       {/* 6. Sleek Micro-Trust Strip */}

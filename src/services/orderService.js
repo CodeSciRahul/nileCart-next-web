@@ -22,3 +22,6 @@ export const rescheduleShipment = (orderId, shipmentId, payload) =>
 
 export const requestOrderReturn = (orderId, payload) =>
   apiClient.post(`/orders/${orderId}/returns`, payload);
+
+export const checkDeliveryAvailability = (payload) =>
+  apiClient.post("/orders/delivery/check", payload);
