@@ -12,6 +12,8 @@ export const queryKeys = {
   addresses: ["addresses"],
   profile: ["profile"],
   orders: (params) => ["orders", params],
+  orderDetail: (id) => ["orders", "detail", id],
+  orderTracking: (id) => ["orders", "tracking", id],
   payment: {
     config: ["payment", "config"],
   },

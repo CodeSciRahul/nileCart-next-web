@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Package, ShoppingBag } from "lucide-react";
+import { ChevronRight, Package, ShoppingBag } from "lucide-react";
 import { useMyOrders } from "@/hooks/useOrders";
+import { usePaymentConfig } from "@/hooks/usePayment";
+import { formatMoney } from "@/lib/currency";
 import { Button } from "@/components/ui/button";
 import { Pagination } from "@/components/ui/pagination.jsx";
 import OptimizedImage from "@/components/ui/OptimizedImage";
@@ -12,23 +14,30 @@ const STATUS_LABELS = {
   placed: "Placed",
   confirmed: "Confirmed",
   packed: "Packed",
+  partially_shipped: "Partially shipped",
   shipped: "Shipped",
   out_for_delivery: "Out for delivery",
+  partially_delivered: "Partially delivered",
   delivered: "Delivered",
+  delivery_failed: "Delivery failed",
   cancelled: "Cancelled",
   returned: "Returned",
 };
 
 const statusColor = (status) => {
   if (status === "delivered") return "bg-green-100 text-green-700";
-  if (status === "cancelled" || status === "returned")
+  if (status === "cancelled" || status === "returned" || status === "delivery_failed")
     return "bg-red-100 text-red-700";
+  if (status === "shipped" || status === "out_for_delivery" || status === "partially_shipped")
+    return "bg-blue-100 text-blue-700";
   return "bg-brand-amber/20 text-brand-amber";
 };
 
 const OrdersPage = () => {
   const [page, setPage] = useState(1);
   const { data, isLoading, isFetching, isError } = useMyOrders({ page, limit: 10 });
+  const { data: paymentConfig } = usePaymentConfig();
+  const currency = paymentConfig?.currency || "UGX";
   const orders = data?.orders || [];
   const pagination = data?.pagination || { page: 1, pages: 1, total: 0 };
 
@@ -72,9 +81,10 @@ const OrdersPage = () => {
             const moreCount = (order.items?.length || 0) - 1;
 
             return (
-              <article
+              <Link
                 key={order._id}
-                className="rounded-xl border border-brand-cream bg-brand-white p-4 transition hover:border-brand-amber/30 hover:shadow-sm md:p-5"
+                href={`/account/orders/${order._id}`}
+                className="block rounded-xl border border-brand-cream bg-brand-white p-4 transition hover:border-brand-amber/40 hover:shadow-sm md:p-5"
               >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div>
@@ -82,18 +92,21 @@ const OrdersPage = () => {
                       Order #{order.orderNumber}
                     </p>
                     <p className="mt-1 text-sm text-brand-gray">
-                      {new Date(order.createdAt).toLocaleDateString("en-IN", {
+                      {new Date(order.createdAt).toLocaleDateString("en-GB", {
                         day: "numeric",
                         month: "short",
                         year: "numeric",
                       })}
                     </p>
                   </div>
-                  <span
-                    className={`rounded-full px-3 py-1 text-xs font-semibold ${statusColor(order.orderStatus)}`}
-                  >
-                    {STATUS_LABELS[order.orderStatus] || order.orderStatus}
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`rounded-full px-3 py-1 text-xs font-semibold ${statusColor(order.orderStatus)}`}
+                    >
+                      {STATUS_LABELS[order.orderStatus] || order.orderStatus}
+                    </span>
+                    <ChevronRight size={16} className="text-brand-gray" />
+                  </div>
                 </div>
 
                 <div className="mt-4 flex items-center gap-4">
@@ -121,12 +134,17 @@ const OrdersPage = () => {
                         +{moreCount} more item{moreCount > 1 ? "s" : ""}
                       </p>
                     )}
+                    {(order.shipments?.length || 0) > 1 && (
+                      <p className="mt-0.5 text-xs text-brand-gray">
+                        {order.shipments.length} shipments
+                      </p>
+                    )}
                   </div>
                   <p className="text-lg font-bold text-foreground">
-                    ₹{order.total}
+                    {formatMoney(order.total, currency)}
                   </p>
                 </div>
-              </article>
+              </Link>
             );
           })}
         </div>
