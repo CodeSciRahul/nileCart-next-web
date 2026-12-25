@@ -4,8 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { ChevronRight, Package, ShoppingBag } from "lucide-react";
 import { useMyOrders } from "@/hooks/useOrders";
-import { usePaymentConfig } from "@/hooks/usePayment";
-import { formatMoney } from "@/lib/currency";
+import { formatCurrency } from "@/lib/currency";
 import { Button } from "@/components/ui/button";
 import { Pagination } from "@/components/ui/pagination.jsx";
 import OptimizedImage from "@/components/ui/OptimizedImage";
@@ -36,8 +35,6 @@ const statusColor = (status) => {
 const OrdersPage = () => {
   const [page, setPage] = useState(1);
   const { data, isLoading, isFetching, isError } = useMyOrders({ page, limit: 10 });
-  const { data: paymentConfig } = usePaymentConfig();
-  const currency = paymentConfig?.currency || "UGX";
   const orders = data?.orders || [];
   const pagination = data?.pagination || { page: 1, pages: 1, total: 0 };
 
@@ -141,7 +138,7 @@ const OrdersPage = () => {
                     )}
                   </div>
                   <p className="text-lg font-bold text-foreground">
-                    {formatMoney(order.total, currency)}
+                    {formatCurrency(order.total)}
                   </p>
                 </div>
               </Link>

@@ -21,7 +21,7 @@ import { useInitializeCheckout, usePaymentConfig } from "@/hooks/usePayment";
 import { useAuth } from "@/context/AuthContext";
 import { useAuthGate } from "@/context/AuthGateContext";
 import { AUTH_ACTIONS } from "@/lib/authActions";
-import { formatMoney } from "@/lib/currency";
+import { CURRENCY_CONFIG, formatCurrency } from "@/lib/currency";
 import { showErrorToast } from "@/lib/toast";
 import { cn } from "@/lib/utils";
 
@@ -49,7 +49,7 @@ export default function PaymentPage({ addresses = [], cart }) {
   const [selectedPayment, setSelectedPayment] = useState("cod");
   const [isAddressModalOpen, setIsAddressModalOpen] = useState(false);
 
-  const currency = paymentConfig?.currency || "UGX";
+  const currency = CURRENCY_CONFIG.currency;
   const onlineEnabled = paymentConfig?.onlinePaymentsEnabled ?? false;
   const items = cart?.cart?.items || [];
   const orderTotal = cart?.total ?? cart?.subtotal ?? 0;
@@ -57,7 +57,7 @@ export default function PaymentPage({ addresses = [], cart }) {
   const isPlacingOrder = placeOrder.isPending;
   const isStartingPayment = initializeCheckout.isPending;
   const isBusy = isPlacingOrder || isStartingPayment;
-  const formattedTotal = formatMoney(orderTotal, currency);
+  const formattedTotal = formatCurrency(orderTotal);
 
   const validateCheckout = () => {
     if (!hasItems) {

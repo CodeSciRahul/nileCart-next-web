@@ -3,16 +3,17 @@
 import { useState } from "react";
 import { Copy, Check, Ticket, Tag } from "lucide-react";
 import { useActiveCoupons } from "@/hooks/useCoupons";
+import { formatCurrency } from "@/lib/currency";
 import { showInfoToast } from "@/lib/toast";
 
 const formatDiscount = (coupon) => {
   if (coupon.discountType === "percentage") {
     const text = `${coupon.discountValue}% OFF`;
     return coupon.maxDiscount
-      ? `${text} (up to ₹${coupon.maxDiscount})`
+      ? `${text} (up to ${formatCurrency(coupon.maxDiscount)})`
       : text;
   }
-  return `₹${coupon.discountValue} OFF`;
+  return `${formatCurrency(coupon.discountValue)} OFF`;
 };
 
 const CouponsPage = () => {
@@ -87,7 +88,7 @@ const CouponsPage = () => {
                 <div className="flex flex-wrap gap-2 text-xs text-brand-gray">
                   {coupon.minOrderAmount > 0 && (
                     <span className="rounded-full bg-brand-white px-2.5 py-1">
-                      Min. order ₹{coupon.minOrderAmount}
+                      Min. order {formatCurrency(coupon.minOrderAmount)}
                     </span>
                   )}
                   {coupon.eligibleUserType && coupon.eligibleUserType !== "all" && (

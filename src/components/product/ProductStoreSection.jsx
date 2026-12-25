@@ -9,6 +9,7 @@ import {
   Star,
   Store,
 } from "lucide-react";
+import { CURRENCY_CONFIG } from "@/lib/currency";
 
 /**
  * Marketplace-style "Sold by" store card (Myntra / Meesho / Amazon pattern).
@@ -103,7 +104,7 @@ export default function ProductStoreSection({ seller }) {
                 </span>
                 <span className="text-neutral-500">
                   {ratingCount > 0
-                    ? `${ratingCount.toLocaleString("en-IN")} store ratings`
+                    ? `${ratingCount.toLocaleString(CURRENCY_CONFIG.locale)} store ratings`
                     : "No ratings yet"}
                 </span>
               </div>

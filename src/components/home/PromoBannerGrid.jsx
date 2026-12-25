@@ -2,7 +2,7 @@ import Link from "next/link";
 import OptimizedImage from "@/components/ui/OptimizedImage";
 
 const FALLBACK_CAMPAIGN = {
-  title: "NEW ARRIVALS FROM ₹ 390",
+  title: "NEW ARRIVALS FROM USh 390",
   eyebrow: "Autumn / Winter 2026 Collection",
   ctaText: "Shop Collection",
   ctaLink: "/shop/all",

@@ -22,8 +22,8 @@ import {
   useRequestOrderReturn,
   useRescheduleShipment,
 } from "@/hooks/useOrders";
-import { usePaymentConfig, useRetryCheckout } from "@/hooks/usePayment";
-import { formatMoney } from "@/lib/currency";
+import { useRetryCheckout } from "@/hooks/usePayment";
+import { CURRENCY_CONFIG, formatCurrency } from "@/lib/currency";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import OptimizedImage from "@/components/ui/OptimizedImage";
@@ -100,7 +100,6 @@ const canCancelOrder = (order) => {
 export default function OrderDetailPage({ orderId, highlightReschedule = false }) {
   const { data: orderData, isLoading, isError } = useOrderDetail(orderId);
   const { data: trackingData } = useOrderTracking(orderId);
-  const { data: paymentConfig } = usePaymentConfig();
   const cancelMutation = useCancelOrder(orderId);
   const retryMutation = useRetryCheckout();
   const rescheduleMutation = useRescheduleShipment(orderId);
@@ -110,7 +109,6 @@ export default function OrderDetailPage({ orderId, highlightReschedule = false }
   const [cancelReason, setCancelReason] = useState("");
   const [activeTrackingUrl, setActiveTrackingUrl] = useState(null);
 
-  const currency = paymentConfig?.currency || "UGX";
   const order = orderData?.order;
   const shipments = trackingData?.shipments || [];
 
@@ -235,6 +233,7 @@ export default function OrderDetailPage({ orderId, highlightReschedule = false }
                   month: "short",
                   hour: "2-digit",
                   minute: "2-digit",
+                  timeZone: CURRENCY_CONFIG.timezone,
                 })
               : null;
 
@@ -406,29 +405,33 @@ export default function OrderDetailPage({ orderId, highlightReschedule = false }
           </h3>
           <div className="flex justify-between">
             <span className="text-brand-gray">Subtotal</span>
-            <span>{formatMoney(order.subtotal, currency)}</span>
+            <span>{formatCurrency(order.subtotal)}</span>
           </div>
           {order.shippingFee > 0 && (
             <div className="flex justify-between">
               <span className="text-brand-gray">Shipping</span>
-              <span>{formatMoney(order.shippingFee, currency)}</span>
+              <span>{formatCurrency(order.shippingFee)}</span>
             </div>
           )}
           {order.discount > 0 && (
             <div className="flex justify-between text-green-700">
               <span>Discount</span>
-              <span>-{formatMoney(order.discount, currency)}</span>
+              <span>-{formatCurrency(order.discount)}</span>
             </div>
           )}
           <div className="flex justify-between border-t border-brand-cream pt-2 font-bold">
             <span>Total</span>
-            <span>{formatMoney(order.total, currency)}</span>
+            <span>{formatCurrency(order.total)}</span>
           </div>
           <p className="pt-1 text-xs text-brand-gray">
             Method: <strong className="uppercase">{order.paymentMethod}</strong> · Status:{" "}
             <strong className="capitalize">{order.paymentStatus}</strong>
+            {order.paymentMethod === "card" &&
+              order.flutterwave?.currency &&
+              order.flutterwave.currency !== CURRENCY_CONFIG.currency &&
+              ` · Gateway currency: ${order.flutterwave.currency}`}
             {order.refundedAmount > 0 &&
-              ` · Refunded: ${formatMoney(order.refundedAmount, currency)}`}
+              ` · Refunded: ${formatCurrency(order.refundedAmount)}`}
           </p>
         </div>
 
@@ -490,7 +493,7 @@ export default function OrderDetailPage({ orderId, highlightReschedule = false }
                 </p>
               </div>
               <p className="font-semibold text-foreground">
-                {formatMoney(item.price * item.quantity, currency)}
+                {formatCurrency(item.price * item.quantity)}
               </p>
             </div>
           ))}

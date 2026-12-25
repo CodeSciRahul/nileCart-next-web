@@ -3,6 +3,7 @@
 import Link from "next/link";
 import OptimizedImage from "@/components/ui/OptimizedImage";
 import { ImagePlus } from "lucide-react";
+import { CURRENCY_CONFIG } from "@/lib/currency";
 
 export default function SpecialOffersSection({ section = null }) {
   if (section && section.isActive === false) return null;
@@ -20,7 +21,9 @@ export default function SpecialOffersSection({ section = null }) {
             null,
           caption: it.caption || it.title || `Special Card ${idx + 1} (Set in Dashboard)`,
           kicker: it.kicker || "SPECIAL",
-          price: it.price || "₹ —",
+          price: it.price
+            ? String(it.price).replace(/₹\s*/g, `${CURRENCY_CONFIG.currencySymbol} `)
+            : `${CURRENCY_CONFIG.currencySymbol} —`,
           theme: idx % 2 === 1 ? "photo-center" : "light-top",
           link: it.link || "/shop/all",
         }))

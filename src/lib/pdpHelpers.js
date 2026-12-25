@@ -1,9 +1,6 @@
 /** PDP helpers — variant grouping, gallery, stock, pricing, delivery. */
 
-export function formatRupee(value) {
-  if (value == null || Number.isNaN(Number(value))) return "—";
-  return `₹${Number(value).toLocaleString("en-IN")}`;
-}
+import { CURRENCY_CONFIG } from "@/lib/currency";
 
 export function normalizeImageUrl(image) {
   if (!image) return null;
@@ -112,7 +109,7 @@ export function getEstimatedDelivery(pincode = "") {
   const daysMax = isMetro ? 4 : 7;
 
   const format = (d) =>
-    d.toLocaleDateString("en-IN", {
+    d.toLocaleDateString(CURRENCY_CONFIG.locale, {
       weekday: "short",
       day: "numeric",
       month: "short",

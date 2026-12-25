@@ -11,13 +11,9 @@ import { useAuth } from "@/context/AuthContext";
 import { useAuthGate } from "@/context/AuthGateContext";
 import { AUTH_ACTIONS } from "@/lib/authActions";
 import { getProductImageUrls } from "@/lib/productHelpers";
+import { formatNullableCurrency } from "@/lib/currency";
 
 const IMAGE_INTERVAL_MS = 1100;
-
-function formatRupee(value) {
-  if (value == null || Number.isNaN(Number(value))) return "—";
-  return `₹ ${Number(value).toLocaleString("en-IN")}`;
-}
 
 const ProductCard = ({ product }) => {
   const router = useRouter();
@@ -191,11 +187,11 @@ const ProductCard = ({ product }) => {
 
           <div className="mt-1 flex items-baseline gap-2">
             <span className="text-sm md:text-base font-black text-black">
-              {formatRupee(price)}
+              {formatNullableCurrency(price)}
             </span>
             {mrp != null && Number(mrp) > Number(price) ? (
               <span className="text-xs text-neutral-600 line-through font-normal">
-                {formatRupee(mrp)}
+                {formatNullableCurrency(mrp)}
               </span>
             ) : null}
             {discountPercent > 0 ? (

@@ -1,6 +1,7 @@
 
 import { Heart, Star } from "lucide-react";
 import OptimizedImage from "@/components/ui/OptimizedImage";
+import { formatCurrency } from "@/lib/currency";
 
 const products = [
   {
@@ -145,11 +146,11 @@ const TrendingProducts = () => {
 
                 <div className="flex items-center gap-2 mt-3">
                   <span className="text-lg font-bold text-brand-amber">
-                    ₹{product.price}
+                    {formatCurrency(product.price)}
                   </span>
 
                   <span className="text-brand-gray line-through text-sm">
-                    ₹{product.originalPrice}
+                    {formatCurrency(product.originalPrice)}
                   </span>
                 </div>
 

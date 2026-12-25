@@ -10,9 +10,9 @@ import CheckoutTrustBadges from "@/components/checkout/CheckoutTrustBadges";
 import AuthRequiredState from "@/components/auth/AuthRequiredState";
 import { useRemoveCartItem, useUpdateCartItem } from "@/hooks/useCart";
 import { useToggleWishlist, useWishlist } from "@/hooks/useWishlist";
-import { usePaymentConfig } from "@/hooks/usePayment";
 import { useAuth } from "@/context/AuthContext";
 import { AUTH_ACTIONS } from "@/lib/authActions";
+import { CURRENCY_CONFIG } from "@/lib/currency";
 import { showErrorToast, showSuccessToast } from "@/lib/toast";
 
 export default function BagPage({ cart }) {
@@ -22,8 +22,7 @@ export default function BagPage({ cart }) {
   const removeCartItem = useRemoveCartItem();
   const toggleWishlist = useToggleWishlist();
   const { data: wishlistData } = useWishlist();
-  const { data: paymentConfig } = usePaymentConfig();
-  const currency = paymentConfig?.currency || "UGX";
+  const currency = CURRENCY_CONFIG.currency;
   const items = cart?.cart?.items || [];
 
   const handleQuantityChange = (item, variant, delta) => {

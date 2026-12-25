@@ -1,7 +1,7 @@
 "use client";
 
 import { Loader2, ShoppingBag, Zap } from "lucide-react";
-import { formatRupee } from "@/lib/pdpHelpers";
+import { formatNullableCurrency } from "@/lib/currency";
 import { cn } from "@/lib/utils";
 
 /**
@@ -27,11 +27,11 @@ export default function ProductStickyCta({
       <div className="mx-auto flex max-w-7xl items-center gap-2">
         <div className="min-w-0 shrink-0 pr-1">
           <p className="text-base font-black tabular-nums text-black">
-            {formatRupee(price)}
+            {formatNullableCurrency(price)}
           </p>
           {mrp > price && (
             <p className="text-[10px] text-neutral-400 line-through">
-              {formatRupee(mrp)}
+              {formatNullableCurrency(mrp)}
             </p>
           )}
         </div>

@@ -30,7 +30,6 @@ import { useAuth } from "@/context/AuthContext";
 import { useAuthGate } from "@/context/AuthGateContext";
 import { AUTH_ACTIONS } from "@/lib/authActions";
 import {
-  formatRupee,
   getColorOptions,
   getDiscountPercent,
   getEstimatedDelivery,
@@ -39,6 +38,7 @@ import {
   getStockState,
   pickInitialVariant,
 } from "@/lib/pdpHelpers";
+import { formatCurrency, formatNullableCurrency } from "@/lib/currency";
 import { cn } from "@/lib/utils";
 import { showSuccessToast } from "@/lib/toast";
 
@@ -290,11 +290,11 @@ export default function ProductPurchasePanel({
         <div className="pt-2">
           <div className="flex flex-wrap items-baseline gap-2.5">
             <span className="text-2xl sm:text-3xl font-black tabular-nums tracking-tight text-neutral-950">
-              {formatRupee(price)}
+              {formatNullableCurrency(price)}
             </span>
             {mrp > price && (
               <span className="text-base text-neutral-400 line-through tabular-nums font-normal">
-                {formatRupee(mrp)}
+                {formatNullableCurrency(mrp)}
               </span>
             )}
             {discount > 0 && (
@@ -306,7 +306,7 @@ export default function ProductPurchasePanel({
           <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
             {savings > 0 && (
               <span className="font-bold text-emerald-700">
-                You save {formatRupee(savings)}
+                You save {formatNullableCurrency(savings)}
               </span>
             )}
             <span className="text-neutral-400">·</span>
@@ -690,7 +690,7 @@ export default function ProductPurchasePanel({
                 </div>
                 <div>
                   <span className="text-[10px] uppercase font-bold text-neutral-400">Origin</span>
-                  <p className="font-semibold text-black">Made in India</p>
+                  <p className="font-semibold text-black">{product?.origin || "Uganda"}</p>
                 </div>
               </div>
             </div>
@@ -721,7 +721,7 @@ export default function ProductPurchasePanel({
                 <span className="font-bold text-black">Easy 7-Day Returns:</span> Eligible for return or size exchange within 7 days of delivery. Keep original tags and packaging intact.
               </p>
               <p>
-                <span className="font-bold text-black">Free Shipping:</span> All orders above ₹499 qualify for free express door delivery across India.
+                <span className="font-bold text-black">Free Shipping:</span> All orders above {formatCurrency(999)} qualify for free express door delivery across Uganda.
               </p>
               <p>
                 <span className="font-bold text-black">Cash on Delivery:</span> COD is supported at no extra convenience charge.
