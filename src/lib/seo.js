@@ -1,6 +1,6 @@
 import { SITE, absoluteUrl, getSiteUrl } from "@/lib/site";
 import { getProductImageUrl } from "@/lib/productHelpers";
-import { formatMoney } from "@/lib/currency";
+import { CURRENCY_CONFIG, formatCurrency } from "@/lib/currency";
 
 export function truncateMeta(text, max = 160) {
   if (!text || typeof text !== "string") return "";
@@ -120,7 +120,7 @@ export function productJsonLd(product) {
     .filter(Boolean);
   const price =
     product.price ?? product.variants?.[0]?.price ?? product.variants?.[0]?.mrp;
-  const currency = product.currency || "INR";
+  const currency = product.currency || CURRENCY_CONFIG.currency;
   const availability =
     Number(product.totalStock ?? product.variants?.[0]?.stock ?? 1) > 0
       ? "https://schema.org/InStock"
@@ -176,7 +176,7 @@ export function productJsonLd(product) {
 export function formatProductPriceLabel(product) {
   const price =
     product?.price ?? product?.variants?.[0]?.price ?? product?.variants?.[0]?.mrp;
-  const currency = product?.currency || "INR";
+  const currency = product?.currency || CURRENCY_CONFIG.currency;
   if (price == null) return null;
-  return formatMoney(price, currency);
+  return formatCurrency(price, currency);
 }

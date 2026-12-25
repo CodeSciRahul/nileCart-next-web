@@ -1,10 +1,11 @@
 import { Truck, Banknote, RotateCcw, Sparkles } from "lucide-react";
+import { formatCurrency } from "@/lib/currency";
 
 const PERKS = [
   {
     icon: Truck,
     title: "Free Shipping",
-    subtitle: "On all orders over ₹790",
+    subtitle: `On all orders over ${formatCurrency(999)}`,
   },
   {
     icon: Banknote,

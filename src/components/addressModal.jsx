@@ -1,9 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Briefcase, Building2, Home, MapPin } from "lucide-react";
+import { Briefcase, Building2, Home, LocateFixed, MapPin } from "lucide-react";
 
 import { useCreateAddress } from "@/hooks/useAddresses";
 import { useAuth } from "@/context/AuthContext";
@@ -27,12 +28,18 @@ import { Checkbox } from "@/components/ui/checkbox";
 
 const addressSchema = z.object({
   fullName: z.string().min(2, "Full name is required"),
-  mobileNumber: z.string().regex(/^[0-9]{10}$/, "Enter valid mobile number"),
-  pincode: z.string().regex(/^[0-9]{6}$/, "Enter valid pincode"),
+  mobileNumber: z
+    .string()
+    .transform((v) => v.replace(/\D/g, ""))
+    .refine((v) => /^[0-9]{9,15}$/.test(v), "Enter a valid mobile number"),
+  pincode: z
+    .string()
+    .trim()
+    .refine((v) => /^[a-zA-Z0-9\-\s]{3,10}$/.test(v), "Enter a valid postal / pincode"),
   addressLine: z.string().min(5, "Address is required"),
   locality: z.string().optional(),
   city: z.string().min(2, "City is required"),
-  state: z.string().min(2, "State is required"),
+  state: z.string().min(2, "State / Region is required"),
   country: z.string(),
   addressType: z.enum(["Home", "Work", "Other"]),
   isDefault: z.boolean(),
@@ -65,6 +72,8 @@ const AddressModal = ({ open, onClose, onSuccess }) => {
   const createAddressMutation = useCreateAddress();
   const { isAuthenticated } = useAuth();
   const { requireAuth } = useAuthGate();
+  const [coordinates, setCoordinates] = useState(null);
+  const [locating, setLocating] = useState(false);
 
   const {
     register,
@@ -88,11 +97,34 @@ const AddressModal = ({ open, onClose, onSuccess }) => {
     },
   });
 
+  const handleDetectLocation = () => {
+    if (!navigator?.geolocation) return;
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        setCoordinates({
+          latitude: pos.coords.latitude,
+          longitude: pos.coords.longitude,
+        });
+        setLocating(false);
+      },
+      () => {
+        setLocating(false);
+      }
+    );
+  };
+
   const onSubmit = async (data) => {
+    const payload = {
+      ...data,
+      ...(coordinates ? { coordinates } : {}),
+    };
+
     const run = () => {
-      createAddressMutation.mutate(data, {
+      createAddressMutation.mutate(payload, {
         onSuccess: () => {
           reset();
+          setCoordinates(null);
           onClose();
           onSuccess?.();
         },
@@ -142,6 +174,24 @@ const AddressModal = ({ open, onClose, onSuccess }) => {
           onSubmit={handleSubmit(onSubmit)}
           className="max-h-[min(60vh,520px)] space-y-4 overflow-y-auto px-5 py-5 sm:px-6"
         >
+          <div className="flex items-center justify-between border border-brand-amber/25 bg-brand-cream/40 px-3 py-2.5">
+            <span className="text-xs text-brand-gray">
+              {coordinates
+                ? `GPS pinned (${coordinates.latitude.toFixed(4)}, ${coordinates.longitude.toFixed(4)})`
+                : "Pin your GPS location for faster courier delivery"}
+            </span>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={locating}
+              onClick={handleDetectLocation}
+              className="h-8 rounded-none border-brand-amber/40 text-xs"
+            >
+              <LocateFixed size={13} className="mr-1" />
+              {locating ? "Locating..." : "Pin Location"}
+            </Button>
+          </div>
           <Field label="Full Name" error={errors.fullName?.message}>
             <Input
               placeholder="James Mukasa"

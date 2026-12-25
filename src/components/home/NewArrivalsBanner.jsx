@@ -3,12 +3,14 @@
 import Link from "next/link";
 import OptimizedImage from "@/components/ui/OptimizedImage";
 import { ImagePlus } from "lucide-react";
+import { CURRENCY_CONFIG } from "@/lib/currency";
 
 export default function NewArrivalsBanner({ section = null }) {
   if (section && section.isActive === false) return null;
 
   const eyebrow = section?.subtitle || "NEW ARRIVALS (Set in Dashboard)";
-  const title = section?.title || "FROM ₹390 (Set in Dashboard)";
+  const rawTitle = section?.title || `FROM ${CURRENCY_CONFIG.currencySymbol} 390 (Set in Dashboard)`;
+  const title = rawTitle.replace(/₹\s*/g, `${CURRENCY_CONFIG.currencySymbol} `);
   const ctaText = section?.ctaText || "SHOP NOW";
   const href = section?.ctaLink || "/shop/all";
   const imageSrc =
@@ -52,12 +54,14 @@ export default function NewArrivalsBanner({ section = null }) {
               {eyebrow}
             </span>
             <span className="mt-0.5 sm:mt-1 font-serif text-lg sm:text-3xl md:text-4xl lg:text-5xl leading-none text-neutral-900 drop-shadow-sm">
-              {title.includes("₹") && title.toLowerCase().includes("from")
+              {(title.includes(CURRENCY_CONFIG.currencySymbol) || title.includes("UGX")) &&
+              title.toLowerCase().includes("from")
                 ? "FROM"
                 : ""}
             </span>
             <span className="mt-0.5 font-serif font-black text-3xl sm:text-6xl md:text-7xl lg:text-8xl tracking-tight leading-none tabular-nums text-black drop-shadow-sm">
-              {title.includes("₹") && title.toLowerCase().includes("from")
+              {(title.includes(CURRENCY_CONFIG.currencySymbol) || title.includes("UGX")) &&
+              title.toLowerCase().includes("from")
                 ? title.replace(/from/i, "").trim()
                 : title}
             </span>

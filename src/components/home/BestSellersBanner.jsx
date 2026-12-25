@@ -3,12 +3,14 @@
 import Link from "next/link";
 import OptimizedImage from "@/components/ui/OptimizedImage";
 import { ImagePlus } from "lucide-react";
+import { CURRENCY_CONFIG } from "@/lib/currency";
 
 export default function BestSellersBanner({ section = null }) {
   if (section && section.isActive === false) return null;
 
   const headline = section?.title || "Hot right now. Best Sellers. (Set in Dashboard)";
-  const price = section?.subtitle || "FROM ₹390 (Set in Dashboard)";
+  const rawPrice = section?.subtitle || `FROM ${CURRENCY_CONFIG.currencySymbol} 390 (Set in Dashboard)`;
+  const price = rawPrice.replace(/₹\s*/g, `${CURRENCY_CONFIG.currencySymbol} `);
   const ctaText = section?.ctaText || "SHOP NOW";
   const href = section?.ctaLink || "/shop/all";
   const imageSrc =

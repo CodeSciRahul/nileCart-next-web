@@ -12,6 +12,7 @@ import {
 import { useAuth } from "@/context/AuthContext";
 import { useAuthGate } from "@/context/AuthGateContext";
 import { AUTH_ACTIONS } from "@/lib/authActions";
+import { formatCurrency } from "@/lib/currency";
 import { showErrorToast } from "@/lib/toast";
 
 export default function CouponInput({ appliedCoupon, subtotal = 0 }) {
@@ -51,7 +52,7 @@ export default function CouponInput({ appliedCoupon, subtotal = 0 }) {
           onSuccess: (data) => {
             setPreview({
               type: "success",
-              message: `You save ₹${data?.discount ?? 0} with ${data?.coupon?.code}`,
+              message: `You save ${formatCurrency(data?.discount ?? 0)} with ${data?.coupon?.code}`,
               discount: data?.discount,
             });
           },

@@ -1,30 +1,71 @@
+export const CURRENCY_CONFIG = {
+  currency: "UGX",
+  currencySymbol: "USh",
+  currencyName: "Ugandan Shilling",
+  countryCode: "UG",
+  locale: "en-UG",
+  timezone: "Africa/Kampala",
+  fractionDigits: 0,
+};
+
+const ZERO_DECIMAL_CURRENCIES = new Set(["UGX", "RWF", "JPY", "KRW"]);
+
 const CURRENCY_SYMBOLS = {
-  UGX: "UGX ",
+  UGX: "USh",
   NGN: "₦",
-  KES: "KSh ",
+  KES: "KSh",
   GHS: "GH₵",
   USD: "$",
+  EUR: "€",
+  GBP: "£",
   INR: "₹",
 };
 
-export const formatMoney = (amount, currency = "UGX") => {
-  const symbol = CURRENCY_SYMBOLS[currency?.toUpperCase()] || `${currency} `;
-  const value = Number(amount);
+/**
+ * Format monetary values in Ugandan Shillings (`USh 5,000`).
+ * Only formats a non-UGX currency when an explicit foreign gateway currency
+ * (such as a recorded payment transaction currency) is passed.
+ */
+export const formatCurrency = (amount, currency = CURRENCY_CONFIG.currency) => {
+  const rawCode = String(currency || CURRENCY_CONFIG.currency).trim();
+  const normalizedCode = rawCode.toUpperCase();
+  const isUgx =
+    !rawCode ||
+    normalizedCode === "UGX" ||
+    rawCode === "USh" ||
+    normalizedCode === "USH";
 
-  if (!Number.isFinite(value)) {
-    return `${symbol}0`;
+  const value = Number(amount);
+  const safeValue = Number.isFinite(value) ? value : 0;
+  const sign = safeValue < 0 ? "-" : "";
+  const absValue = Math.abs(safeValue);
+
+  if (isUgx) {
+    const rounded = Math.round(absValue);
+    return `${sign}${CURRENCY_CONFIG.currencySymbol} ${rounded.toLocaleString("en-US")}`;
   }
 
-  const zeroDecimal = new Set(["UGX", "RWF", "JPY", "KRW"]).has(
-    currency?.toUpperCase()
-  );
-
-  const formatted = zeroDecimal
-    ? Math.round(value).toLocaleString()
-    : value.toLocaleString(undefined, {
+  const symbol = CURRENCY_SYMBOLS[normalizedCode] || rawCode;
+  const zeroDecimal = ZERO_DECIMAL_CURRENCIES.has(normalizedCode);
+  const formattedNumber = zeroDecimal
+    ? Math.round(absValue).toLocaleString("en-US")
+    : absValue.toLocaleString("en-US", {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2,
       });
 
-  return `${symbol}${formatted}`;
+  const spacer = symbol.length > 1 ? " " : "";
+  return `${sign}${symbol}${spacer}${formattedNumber}`;
 };
+
+export const formatNullableCurrency = (
+  amount,
+  currency = CURRENCY_CONFIG.currency
+) => {
+  if (amount == null || amount === "" || Number.isNaN(Number(amount))) {
+    return "—";
+  }
+  return formatCurrency(amount, currency);
+};
+
+export const formatMoney = formatCurrency;
